@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabSense Intent</title>
+  <link rel="stylesheet" href="intent-overlay.css" />
+</head>
+<body>
+  <div class="overlay-card" id="overlay-card">
+    <div class="overlay-header">
+      <span class="overlay-emoji">🔖</span>
+      <span class="overlay-title">Why did you open this tab?</span>
+    </div>
+    <input
+      type="text"
+      id="intent-input"
+      class="overlay-input"
+      placeholder='e.g. "check pricing later"'
+      maxlength="120"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <div class="overlay-actions">
+      <button id="save-btn" class="btn-save">Save</button>
+      <button id="skip-btn" class="btn-skip">Skip →</button>
+    </div>
+  </div>
+  <script src="intent-overlay.js"></script>
+</body>
+</html>

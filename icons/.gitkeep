@@ -1,0 +1,12 @@
+/**
+ * generate-icons.js
+ * Run with: node generate-icons.js
+ * Requires the 'canvas' npm package.
+ *
+ * But since TabSense is zero-build, we use a simpler approach:
+ * This script is just for reference. The actual icons are generated
+ * by generate-icons.html which uses the browser Canvas API.
+ */
+
+// This file documents the icon generation process.
+// The actual icons are created by running generate-icons.html in a browser.

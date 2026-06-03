@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabSense</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <img src="icons/icon48.png" alt="TabSense" class="header-logo" />
+      <div>
+        <div class="header-title">TabSense</div>
+        <div class="header-tagline">Open with purpose. Close with confidence.</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- API Key Banner -->
+  <div class="banner banner-warning" id="api-key-banner" style="display:none;">
+    <span>⚠️</span>
+    <span>Add your <strong>Anthropic API key</strong> in Settings to enable AI summaries.</span>
+    <button class="banner-btn" id="banner-settings-btn">Settings →</button>
+  </div>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-nav" role="tablist">
+    <button class="tab-btn active" id="nav-open" role="tab" aria-selected="true" aria-controls="panel-open">
+      Open Tabs <span class="tab-count" id="open-count">0</span>
+    </button>
+    <button class="tab-btn" id="nav-archive" role="tab" aria-selected="false" aria-controls="panel-archive">
+      Archive
+    </button>
+    <button class="tab-btn" id="nav-settings" role="tab" aria-selected="false" aria-controls="panel-settings">
+      Settings
+    </button>
+  </nav>
+
+  <!-- ── Panel: Open Tabs ─────────────────────────────────────── -->
+  <section class="panel active" id="panel-open" role="tabpanel">
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input
+        type="search"
+        id="open-search"
+        class="search-input"
+        placeholder="Search tabs…"
+        aria-label="Search open tabs"
+      />
+    </div>
+    <div class="tab-list" id="open-tab-list">
+      <div class="empty-state" id="open-empty">
+        <div class="empty-icon">📂</div>
+        <div class="empty-text">No tabs tracked yet.</div>
+        <div class="empty-sub">Browse to a page and TabSense will start tracking it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Panel: Archive ──────────────────────────────────────── -->
+  <section class="panel" id="panel-archive" role="tabpanel">
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input
+        type="search"
+        id="archive-search"
+        class="search-input"
+        placeholder="Search archive…"
+        aria-label="Search archived tabs"
+      />
+    </div>
+    <div class="tab-list" id="archive-tab-list">
+      <div class="empty-state" id="archive-empty">
+        <div class="empty-icon">🗂️</div>
+        <div class="empty-text">Archive is empty.</div>
+        <div class="empty-sub">Closed tabs will appear here.</div>
+      </div>
+    </div>
+    <button class="load-more-btn" id="load-more-btn" style="display:none;">Load more</button>
+  </section>
+
+  <!-- ── Panel: Settings ─────────────────────────────────────── -->
+  <section class="panel" id="panel-settings" role="tabpanel">
+    <div class="settings-group">
+      <label class="settings-label" for="api-key-input">Anthropic API Key</label>
+      <div class="api-key-wrapper">
+        <input
+          type="password"
+          id="api-key-input"
+          class="settings-input"
+          placeholder="sk-ant-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="eye-btn" id="eye-btn" title="Toggle visibility" aria-label="Toggle API key visibility">👁</button>
+      </div>
+      <button class="btn-primary" id="save-key-btn">Save Key</button>
+      <div class="settings-hint">
+        Get your key at <a href="https://console.anthropic.com" target="_blank" class="settings-link">console.anthropic.com</a>
+      </div>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <div class="settings-group">
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Intent Overlay</div>
+          <div class="settings-desc">Show overlay when opening new tabs</div>
+        </div>
+        <label class="toggle" title="Toggle intent overlay">
+          <input type="checkbox" id="overlay-toggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <div class="settings-group">
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Idle Nudge</div>
+          <div class="settings-desc">Notify when a tab has been idle too long</div>
+        </div>
+        <label class="toggle" title="Toggle idle nudge">
+          <input type="checkbox" id="nudge-toggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-row nudge-delay-row" id="nudge-delay-row">
+        <label class="settings-desc" for="nudge-delay-input">Nudge after</label>
+        <div class="nudge-delay-control">
+          <input
+            type="number"
+            id="nudge-delay-input"
+            class="number-input"
+            min="5"
+            max="120"
+            value="30"
+          />
+          <span class="settings-desc">minutes of inactivity</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <div class="settings-group">
+      <!-- Storage warning -->
+      <div class="banner banner-danger" id="storage-warning" style="display:none;">
+        ⚠️ Archive full. Clear old data to continue.
+      </div>
+
+      <!-- Clear data section -->
+      <div id="clear-data-normal">
+        <button class="btn-danger" id="clear-data-btn">Clear All Data</button>
+      </div>
+      <div id="clear-data-confirm" style="display:none;">
+        <div class="confirm-text">⚠️ This cannot be undone. All tabs and archive will be erased.</div>
+        <div class="confirm-actions">
+          <button class="btn-danger" id="confirm-clear-btn">Yes, clear everything</button>
+          <button class="btn-ghost" id="cancel-clear-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
